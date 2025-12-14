@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Назначения на проекты{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-person-plus"></i> Назначения на проекты</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-circle"></i> Добавить назначение
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Сотрудник</th>
+                        <th>Проект</th>
+                        <th>Роль</th>
+                        <th>Период участия</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr>
+                        <td>{{ assignment.id_assignment }}</td>
+                        <td>{{ assignment.full_name }}</td>
+                        <td>{{ assignment.project_name }}</td>
+                        <td><span class="badge bg-info">{{ assignment.project_role }}</span></td>
+                        <td>
+                            <small>
+                                {{ assignment.start_date }}<br>
+                                {% if assignment.end_date %}→ {{ assignment.end_date }}{% else %}<span class="text-success">Активно</span>{% endif %}
+                            </small>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ assignment.id_assignment }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ assignment.id_assignment }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модальные окна редактирования -->
+{% for assignment in assignments %}
+<div class="modal fade" id="editModal{{ assignment.id_assignment }}" tabindex="-1" aria-labelledby="editModalLabel{{ assignment.id_assignment }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('assignments_update', id=assignment.id_assignment) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel{{ assignment.id_assignment }}">Редактировать назначение</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Сотрудник</label>
+                        <select class="form-select" name="id_employee" required>
+                            {% for emp in employees %}
+                            <option value="{{ emp.id_employee }}" {% if emp.id_employee == assignment.id_employee %}selected{% endif %}>
+                                {{ emp.full_name }} ({{ emp.position }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Проект</label>
+                        <select class="form-select" name="id_project" required>
+                            {% for project in projects %}
+                            <option value="{{ project.id_project }}" {% if project.id_project == assignment.id_project %}selected{% endif %}>
+                                {{ project.project_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль в проекте</label>
+                        <select class="form-select" name="project_role" required>
+                            {% for role in project_roles %}
+                            <option value="{{ role }}" {% if role == assignment.project_role %}selected{% endif %}>{{ role }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата начала участия</label>
+                        <input type="date" class="form-control" name="start_date" value="{{ assignment.start_date }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата окончания участия</label>
+                        <input type="date" class="form-control" name="end_date" value="{{ assignment.end_date or '' }}">
+                        <small class="text-muted">Оставьте пустым для активного назначения</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления -->
+<div class="modal fade" id="deleteModal{{ assignment.id_assignment }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ assignment.id_assignment }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('assignments_delete', id=assignment.id_assignment) }}">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel{{ assignment.id_assignment }}">Подтверждение удаления</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Вы уверены, что хотите удалить назначение сотрудника <strong>{{ assignment.full_name }}</strong> на проект <strong>{{ assignment.project_name }}</strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Модальное окно создания -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('assignments_create') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createModalLabel">Добавить назначение</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Сотрудник</label>
+                        <select class="form-select" name="id_employee" required>
+                            {% for emp in employees %}
+                            <option value="{{ emp.id_employee }}">{{ emp.full_name }} ({{ emp.position }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Проект</label>
+                        <select class="form-select" name="id_project" required>
+                            {% for project in projects %}
+                            <option value="{{ project.id_project }}">{{ project.project_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Роль в проекте</label>
+                        <select class="form-select" name="project_role" required>
+                            {% for role in project_roles %}
+                            <option value="{{ role }}">{{ role }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата начала участия</label>
+                        <input type="date" class="form-control" name="start_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Дата окончания участия</label>
+                        <input type="date" class="form-control" name="end_date">
+                        <small class="text-muted">Оставьте пустым для активного назначения</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

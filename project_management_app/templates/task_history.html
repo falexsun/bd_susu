@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}История изменений задач{% endblock %}
+
+{% block content %}
+<h1><i class="bi bi-clock-history"></i> История изменений задач</h1>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Задача</th>
+                        <th>Предыдущий статус</th>
+                        <th>→</th>
+                        <th>Новый статус</th>
+                        <th>Дата изменения</th>
+                        <th>Сотрудник</th>
+                        <th>Комментарий</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in history %}
+                    <tr>
+                        <td>{{ item.id_history }}</td>
+                        <td>{{ item.task_name }}</td>
+                        <td><span class="badge bg-secondary">{{ item.previous_status or 'N/A' }}</span></td>
+                        <td><i class="bi bi-arrow-right"></i></td>
+                        <td><span class="badge bg-primary">{{ item.new_status }}</span></td>
+                        <td>{{ item.change_date }}</td>
+                        <td>{{ item.employee_name }}</td>
+                        <td>{{ item.comment or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

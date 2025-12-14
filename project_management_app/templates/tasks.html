@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Задачи{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-list-task"></i> Задачи</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-circle"></i> Добавить задачу
+    </button>
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> При создании/изменении/удалении задачи срабатывает триггер аудита!
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Проект</th>
+                        <th>Ответственный</th>
+                        <th>Статус</th>
+                        <th>Приоритет</th>
+                        <th>Срок</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.id_task }}</td>
+                        <td>{{ task.task_name }}</td>
+                        <td>{{ task.project_name }}</td>
+                        <td>{{ task.responsible_name or '-' }}</td>
+                        <td>
+                            {% if task.status == 'Завершена' %}
+                            <span class="badge bg-success">{{ task.status }}</span>
+                            {% elif task.status == 'В работе' %}
+                            <span class="badge bg-primary">{{ task.status }}</span>
+                            {% elif task.status == 'На проверке' %}
+                            <span class="badge bg-warning">{{ task.status }}</span>
+                            {% elif task.status == 'Отменена' %}
+                            <span class="badge bg-secondary">{{ task.status }}</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark">{{ task.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if task.priority == 'Критический' %}
+                            <span class="badge bg-danger">{{ task.priority }}</span>
+                            {% elif task.priority == 'Высокий' %}
+                            <span class="badge bg-warning">{{ task.priority }}</span>
+                            {% elif task.priority == 'Средний' %}
+                            <span class="badge bg-info">{{ task.priority }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ task.priority }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task.deadline }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ task.id_task }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ task.id_task }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Модальные окна редактирования -->
+{% for task in tasks %}
+<div class="modal fade" id="editModal{{ task.id_task }}" tabindex="-1" aria-labelledby="editModalLabel{{ task.id_task }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('tasks_update', id=task.id_task) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel{{ task.id_task }}">Редактировать задачу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Название задачи</label>
+                        <input type="text" class="form-control" name="task_name" value="{{ task.task_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" name="description" rows="3">{{ task.description or '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Проект</label>
+                            <select class="form-select" name="id_project" required>
+                                {% for project in projects %}
+                                <option value="{{ project.id_project }}" {% if project.id_project == task.id_project %}selected{% endif %}>{{ project.project_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ответственный</label>
+                            <select class="form-select" name="id_responsible">
+                                <option value="">Не назначен</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id_employee }}" {% if emp.id_employee == task.id_responsible %}selected{% endif %}>{{ emp.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" name="status" required>
+                                {% for status in task_statuses %}
+                                <option value="{{ status }}" {% if status == task.status %}selected{% endif %}>{{ status }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Приоритет</label>
+                            <select class="form-select" name="priority" required>
+                                {% for priority in priorities %}
+                                <option value="{{ priority }}" {% if priority == task.priority %}selected{% endif %}>{{ priority }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Срок исполнения</label>
+                            <input type="date" class="form-control" name="deadline" value="{{ task.deadline }}" required>
+                            <small class="text-muted">Триггер проверит корректность даты</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления -->
+<div class="modal fade" id="deleteModal{{ task.id_task }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ task.id_task }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('tasks_delete', id=task.id_task) }}">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteModalLabel{{ task.id_task }}">Подтверждение удаления</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Вы уверены, что хотите удалить задачу <strong>{{ task.task_name }}</strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Модальное окно создания -->
+<div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('tasks_create') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createModalLabel">Добавить задачу</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Название задачи</label>
+                        <input type="text" class="form-control" name="task_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Проект</label>
+                            <select class="form-select" name="id_project" required>
+                                {% for project in projects %}
+                                <option value="{{ project.id_project }}">{{ project.project_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ответственный</label>
+                            <select class="form-select" name="id_responsible">
+                                <option value="">Не назначен</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id_employee }}">{{ emp.full_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Статус</label>
+                            <select class="form-select" name="status" required>
+                                {% for status in task_statuses %}
+                                <option value="{{ status }}">{{ status }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Приоритет</label>
+                            <select class="form-select" name="priority" required>
+                                {% for priority in priorities %}
+                                <option value="{{ priority }}">{{ priority }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Срок исполнения</label>
+                            <input type="date" class="form-control" name="deadline" required>
+                            <small class="text-muted">Триггер проверит корректность даты</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

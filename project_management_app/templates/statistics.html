@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика и отчеты{% endblock %}
+
+{% block content %}
+<h1><i class="bi bi-graph-up"></i> Статистика и отчеты</h1>
+<p class="text-muted">Демонстрация пользовательских функций PostgreSQL</p>
+
+<!-- Статистика проекта -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Статистика проекта</h5>
+                <small>Функция: get_project_statistics(project_id)</small>
+            </div>
+            <div class="card-body">
+                <form method="GET">
+                    <div class="input-group mb-3">
+                        <select class="form-select" id="projectSelect" onchange="window.location.href='{{ url_for('statistics_project', id=0) }}'.replace('/0', '/' + this.value)">
+                            <option value="">Выберите проект...</option>
+                            {% for project in projects %}
+                            <option value="{{ project.id_project }}" {% if selected_project_id == project.id_project %}selected{% endif %}>
+                                {{ project.project_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+
+                {% if project_stats %}
+                <div class="mt-3">
+                    <h5>{{ project_stats.project_name }}</h5>
+                    <p class="text-muted">Клиент: {{ project_stats.client_name }}</p>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <th>Всего задач:</th>
+                            <td>{{ project_stats.total_tasks }}</td>
+                        </tr>
+                        <tr>
+                            <th>Завершено:</th>
+                            <td>{{ project_stats.completed_tasks }}</td>
+                        </tr>
+                        <tr>
+                            <th>В работе:</th>
+                            <td>{{ project_stats.in_progress_tasks }}</td>
+                        </tr>
+                        <tr>
+                            <th>Размер команды:</th>
+                            <td>{{ project_stats.team_size }}</td>
+                        </tr>
+                        <tr>
+                            <th>Прогресс:</th>
+                            <td>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ project_stats.progress_percent }}%">
+                                        {{ project_stats.progress_percent }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">Выберите проект для просмотра статистики</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Просроченные задачи -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Просроченные задачи</h5>
+                <small>Функция: get_overdue_tasks()</small>
+            </div>
+            <div class="card-body">
+                {% if overdue_tasks %}
+                <div class="list-group">
+                    {% for task in overdue_tasks %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ task.task_name }}</h6>
+                            <span class="badge bg-danger">{{ task.days_overdue }} дн.</span>
+                        </div>
+                        <p class="mb-1 small">{{ task.project_name }}</p>
+                        <small class="text-muted">
+                            Срок: {{ task.deadline }} | Ответственный: {{ task.responsible_name or 'Не назначен' }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle"></i> Просроченных задач нет!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Информация о функциях БД -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-code-square"></i> Пользовательские функции БД</h5>
+            </div>
+            <div class="card-body">
+                <h6>get_project_statistics(p_project_id INT)</h6>
+                <p>Возвращает статистику по проекту: количество задач, прогресс выполнения, размер команды.</p>
+
+                <h6 class="mt-3">get_overdue_tasks(p_project_id INT DEFAULT NULL)</h6>
+                <p>Возвращает список просроченных задач с количеством дней просрочки.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

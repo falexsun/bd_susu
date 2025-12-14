@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Журнал аудита{% endblock %}
+
+{% block content %}
+<h1><i class="bi bi-shield-lock"></i> Журнал аудита</h1>
+
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> Триггер автоматически записывает все операции INSERT, UPDATE, DELETE с задачами
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Пользователь</th>
+                        <th>Действие</th>
+                        <th>Таблица</th>
+                        <th>ID записи</th>
+                        <th>Время</th>
+                        <th>Детали</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in audit %}
+                    <tr>
+                        <td>{{ log.id_log }}</td>
+                        <td><code>{{ log.username }}</code></td>
+                        <td>
+                            {% if log.action_type == 'INSERT' %}
+                            <span class="badge bg-success">{{ log.action_type }}</span>
+                            {% elif log.action_type == 'UPDATE' %}
+                            <span class="badge bg-warning">{{ log.action_type }}</span>
+                            {% elif log.action_type == 'DELETE' %}
+                            <span class="badge bg-danger">{{ log.action_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ log.table_name }}</code></td>
+                        <td>{{ log.record_id }}</td>
+                        <td>{{ log.action_timestamp }}</td>
+                        <td>{{ log.details }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - Система управления проектами{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p class="text-muted">Текущая роль: <strong>{{ role_name }}</strong></p>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-folder"></i> Проекты</h5>
+                <h2 class="mb-0">{{ projects_count }}</h2>
+                <small>Всего в системе</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people"></i> Клиенты</h5>
+                <h2 class="mb-0">{{ clients_count }}</h2>
+                <small>Всего в системе</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-list-task"></i> Задачи</h5>
+                <h2 class="mb-0">{{ tasks_count }}</h2>
+                <small>Всего в системе</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Активные проекты -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-folder-check"></i> Активные проекты</h5>
+            </div>
+            <div class="card-body">
+                {% if active_projects %}
+                <div class="list-group">
+                    {% for project in active_projects %}
+                    <a href="{{ url_for('projects') }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ project.project_name }}</h6>
+                            <span class="badge bg-success">{{ project.status }}</span>
+                        </div>
+                        <p class="mb-1 text-muted small">
+                            Бюджет: {{ "{:,.2f}".format(project.budget) }} ₽
+                        </p>
+                        <small class="text-muted">{{ project.start_date }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">Нет активных проектов</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Просроченные задачи -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Просроченные задачи</h5>
+            </div>
+            <div class="card-body">
+                {% if overdue_tasks %}
+                <div class="list-group">
+                    {% for task in overdue_tasks[:5] %}
+                    <a href="{{ url_for('tasks') }}" class="list-group-item list-group-item-action list-group-item-danger">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ task.task_name }}</h6>
+                            <span class="badge bg-dark">{{ task.days_overdue }} дн.</span>
+                        </div>
+                        <p class="mb-1 small">{{ task.project_name }}</p>
+                        <small class="text-muted">Срок: {{ task.deadline }}</small>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-success">
+                    <i class="bi bi-check-circle"></i> Просроченных задач нет!
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Информация о демонстрации -->
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h5><i class="bi bi-info-circle"></i> Демонстрация возможностей БД</h5>
+            <p class="mb-0">
+                <strong>Текущая роль:</strong> {{ role_name }} |
+                <strong>Доступные операции:</strong>
+                {% if current_role == 'admin_user' %}
+                Полный доступ ко всем данным и операциям
+                {% elif current_role == 'project_manager' %}
+                Управление клиентами, проектами и назначениями
+                {% elif current_role == 'employee_user' %}
+                Работа с задачами своих проектов
+                {% elif current_role == 'client_user' %}
+                Просмотр своих проектов и задач (только чтение)
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

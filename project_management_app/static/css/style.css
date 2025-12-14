@@ -1,0 +1,273 @@
+/* Кастомные стили для приложения "Система управления проектами" */
+
+/* Общие стили */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+/* Навигация */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.25rem;
+}
+
+.navbar-dark .nav-link {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.navbar-dark .nav-link:hover {
+    color: rgba(255, 255, 255, 1) !important;
+}
+
+/* Карточки */
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* Таблицы */
+.table {
+    background-color: white;
+}
+
+.table thead {
+    background-color: #f8f9fa;
+}
+
+.table-responsive {
+    border-radius: 8px;
+}
+
+/* Предотвращение переноса кнопок действий в таблицах */
+.table td:last-child {
+    white-space: nowrap;
+}
+
+/* Бейджи для статусов */
+.badge {
+    padding: 0.4em 0.6em;
+    font-weight: 500;
+}
+
+/* Кнопки */
+.btn {
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+}
+
+/* Модальные окна */
+.modal-content {
+    border-radius: 10px;
+    border: none;
+}
+
+.modal-header {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+/* Улучшения для модальных окон */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal.fade .modal-dialog {
+    transition: transform 0.3s ease-out;
+}
+
+
+/* Алерты */
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+/* Dashboard карточки статистики */
+.bg-primary .card-body h2,
+.bg-success .card-body h2,
+.bg-info .card-body h2,
+.bg-warning .card-body h2,
+.bg-danger .card-body h2 {
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+/* Список проектов */
+.list-group-item {
+    border-radius: 6px !important;
+    margin-bottom: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Футер */
+footer {
+    margin-top: auto;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Цветовая индикация статусов проектов */
+.status-active {
+    color: #28a745;
+    font-weight: 600;
+}
+
+.status-completed {
+    color: #6c757d;
+    font-weight: 600;
+}
+
+.status-paused {
+    color: #ffc107;
+    font-weight: 600;
+}
+
+/* Цветовая индикация приоритетов */
+.priority-critical {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.priority-high {
+    color: #fd7e14;
+    font-weight: bold;
+}
+
+.priority-medium {
+    color: #17a2b8;
+}
+
+.priority-low {
+    color: #6c757d;
+}
+
+/* Прогресс-бар */
+.progress {
+    height: 25px;
+    border-radius: 6px;
+}
+
+.progress-bar {
+    line-height: 25px;
+    font-weight: bold;
+}
+
+/* Информационные блоки */
+.info-block {
+    background-color: #e7f3ff;
+    border-left: 4px solid #0d6efd;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-radius: 4px;
+}
+
+/* Формы */
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.85rem;
+    }
+
+    .btn-sm {
+        font-size: 0.75rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+}
+
+/* Анимация загрузки */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card, .alert, .list-group-item {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Переключатель ролей */
+.role-indicator {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+}
+
+/* Подсветка текущей роли */
+.dropdown-item.active {
+    background-color: #0d6efd;
+}
+
+/* Иконки */
+.bi {
+    margin-right: 0.25rem;
+}
+
+/* Просроченные задачи */
+.list-group-item-danger {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+}
+
+/* Улучшение читаемости кода */
+code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+/* Таблица истории */
+.table-sm td, .table-sm th {
+    padding: 0.5rem;
+    vertical-align: middle;
+}

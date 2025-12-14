@@ -1,0 +1,709 @@
+ИНФОЛОГИЧЕСКАЯ МОДЕЛЬ
+Компания управляет проектами для различных клиентов. О каждом клиенте хранится информация: название компании, контактное лицо, email и телефон, причем обязательными являются все параметры. С проектом связаны понятия: дата начала и окончания, бюджет, статус (активный, завершенный, приостановленный).
+С точки зрения менеджера проектов, работа состоит из задач, которые имеют статус выполнения, приоритет и срок исполнения. Сотрудники назначаются на проекты с определенной ролью и периодом участия. Для контроля изменений ведется история изменений статусов задач.
+ТЕХНИЧЕСКОЕ ЗАДАНИЕ
+Цель: Создание БД для управления проектами компании (назначение сотрудников, отслеживание задач, контроль сроков и бюджетов) и формирования отчетов по проектной деятельности.
+Пользователи системы (роли):
+•	Менеджер проектов (М)
+•	Сотрудник (С)
+•	Клиент (К)
+•	Администратор (А)
+Автоматизируемые функции:
+•	Регистрация клиентов и проектов (М)
+•	Назначение сотрудников на проекты (М)
+•	Создание и отслеживание задач (С)
+•	Просмотр статуса проектов (К)
+•	Администрирование системы (А)
+Прочие требования:
+•	Поддержка 100+ одновременных пользователей
+•	Хранение данных за 5+ лет
+•	Простое масштабирование системы
+ 
+КОНЦЕПТУАЛЬНАЯ МОДЕЛЬ
+ 
+ПРОВЕРКА БИЗНЕС ПРОЦЕССОВ
+1. Регистрация клиентов и проектов (М)
+Связь:
+•	Проекты.email_клиента → Клиенты.email
+(тип связи: один клиент — много проектов)
+2.Назначение сотрудников на проекты (М)
+Связи:
+•	Назначения на проекты.email_сотрудника → Сотрудники.email
+•	Назначения на проекты.Название_проекта → Проекты.Название_проекта
+(тип связи: многие ко многим)
+3. Создание и отслеживание задач (С)
+Связи:
+•	Задачи.Название_проекта → Проекты.Название_проекта
+•	Задачи.email_ответственного → Сотрудники.email
+•	История изменений.Номер_задачи → Задачи.Номер_задачи
+(тип связи: один проект — много задач; одна задача — много изменений)
+4. Просмотр статуса проектов (К)
+Связи:
+•	Проекты.email_клиента → Клиенты.email
+•	Проекты.Название_проекта → Задачи.Название_проекта
+•	Задачи.Номер_задачи → История изменений.Номер_задачи
+(цепочка связей для получения статусов проектов)
+5. Администрирование системы (А)
+Связи:
+Логические связи администратора со всеми таблицами:
+•	Сотрудники (роль = администратор) → Клиенты, 
+•	Сотрудники (роль = администратор) →Проекты
+•	Сотрудники (роль = администратор) →Задачи
+•	Сотрудники (роль = администратор) →Назначения на проекты
+•	Сотрудники (роль = администратор) →История изменений.
+
+ТАБЛИЦА АТРИБУТО
+
+Сущность	Наименование атрибута	Описание	Тип данных	Значение по умолчанию	Обязательность	Уникальность	Ограничение
+Клиенты	Email	Электронная почта, первичный ключ	Строка (email)	-	+	+	Формат email
+	Название компании	-	Строка	-	+	-	-
+	Контактное лицо	ФИО представителя	Строка	-	+	-	-
+	Телефон	Контактный телефон	Строка	-	+	-	-
+Проекты	Название проекта	Первичный ключ	Строка	-	+	+	-
+	Дата начала	-	Дата	-	+	-	-
+	Дата окончания	Планируемая или фактическая	Дата	-	-	-	≥ Дата начала
+	Бюджет	В рублях	Число (decimal)	-	+	-	> 0
+	Статус	Текущее состояние проекта	Строка (ПЕРЕЧИСЛЕНИЕ)	Активный	+	-	('Активный', 'Завершенный', 'Приостановленный')
+	email клиента	Ссылка на Клиенты	Строка (email)	-	+	-	Должен существовать в таблице Клиенты
+Задачи	Номер задачи	Уникальный идентификатор, первичный ключ	Число	-	+	+	-
+	Название задачи	-	Строка	-	+	-	-
+	Описание	Детальное описание	Текст	-	-	-	-
+	Статус выполнения	-	Строка (ПЕРЕЧИСЛЕНИЕ)	Не начата	+	-	('Не начата', 'В работе', 'На проверке', 'Завершена', 'Отменена')
+	Приоритет	Важность задачи	Строка (ПЕРЕЧИСЛЕНИЕ)	Средний	+	-	('Низкий', 'Средний', 'Высокий', 'Критический')
+	Срок исполнения	Дедлайн	Дата	-	+	-	-
+	Название проекта	Ссылка на Проекты	Строка	-	+	-	Должно существовать в таблице Проекты
+	email ответственного	Назначенный сотрудник, ссылка на Сотрудники	Строка (email)	-	-	-	Должен существовать в таблице Сотрудники (если указан)
+Сотрудники	Email	Корпоративная почта, первичный ключ	Строка (email)	-	+	+	Формат email
+	ФИО	Фамилия Имя Отчество	Строка	-	+	-	-
+	Должность	-	Строка	-	+	-	-
+	Телефон	Рабочий телефон	Строка	-	-	-	-
+	Дата приема	На работу	Дата	-	+	-	-
+Назначения на проекты	Номер назначения	Уникальный идентификатор, первичный ключ	Число	-	+	+	-
+	email сотрудника	Ссылка на Сотрудники	Строка (email)	-	+	-	Должен существовать в таблице Сотрудники
+	Роль в проекте	Например, разработчик, аналитик	Строка	-	+	-	-
+	Дата начала участия	-	Дата	-	+	-	-
+	Дата окончания участия	Может быть NULL для активных	Дата	NULL	-	-	≥ Дата начала участия
+История изменений	Номер изменения задачи	Уникальный идентификатор, первичный ключ	Число	-	+	+	-
+	Номер задачи	Ссылка на Задачи	Число	-	+	-	Должен существовать в таблице Задачи
+	Предыдущий статус	-	Строка	-	-	-	-
+	Новый статус	-	Строка	-	+	-	-
+	Дата изменения	Время и дата	Дата/Время	CURRENT_TIMESTAMP	+	-	-
+	email сотрудника	Кто внес изменение, ссылка на Сотрудники	Строка (email)	-	+	-	Должен существовать в таблице Сотрудники
+	Комментарий	Причина изменения	Текст	-	-	-	-
+
+ 
+ПК 3 — Реляционная модель
+ Таблица доменов
+Имя домена	Описание	Тип данных	Значение по умолчанию	Ограничения
+PRICE_TYPE	Денежный тип для бюджета	DECIMAL(15,2)	нет	>=0
+EMAIL_TYPE	Адрес электронной почты	VARCHAR(100)	нет	UNIQUE, проверка формата
+NAME_TYPE	ФИО или название	VARCHAR(100)	нет	NOT NULL
+PHONE_TYPE	Телефонный номер	VARCHAR(20)	нет	Формат телефона
+Таблица атрибутов реляционной модели
+Сущность	Наименование атрибута	Описание	Тип данных	Значение по умолчанию	Обязат.	Уник.	Ограничения
+Клиенты	ID_клиента	Уникальный идентификатор клиента	SERIAL	автоинкремент	да	да	PK
+	Название_компании	Название компании клиента	NAME_TYPE		да	нет	NOT NULL
+	Контактное_лицо	ФИО представителя	NAME_TYPE		да	нет	NOT NULL
+	Email	Электронная почта клиента	EMAIL_TYPE		да	да	Формат email
+	Телефон	Контактный номер	PHONE_TYPE		да	нет	
+Проекты	ID_проекта	Уникальный идентификатор проекта	SERIAL	автоинкремент	да	да	PK
+	Название_проекта	Наименование проекта	VARCHAR(200)		да	нет	NOT NULL
+	Дата_начала	Дата начала проекта	DATE		да	нет	
+	Дата_окончания	Планируемая дата завершения	DATE	NULL	нет	нет	>= Дата_начала
+	Бюджет	Бюджет проекта в рублях	PRICE_TYPE		да	нет	>0
+	Статус	Текущий статус проекта	project_status_enum	'Активный'	да	нет	
+	ID_клиента	Клиент проекта	INT		да	нет	FK->Клиенты
+Сотрудники	ID_сотрудника	Уникальный идентификатор сотрудника	SERIAL	автоинкремент	да	да	PK
+	ФИО	Полное имя сотрудника	NAME_TYPE		да	нет	NOT NULL
+	Должность	Должность в компании	VARCHAR(100)		да	нет	NOT NULL
+	Email	Корпоративная почта	EMAIL_TYPE		да	да	Формат email
+	Телефон	Контактный номер	PHONE_TYPE		нет	нет	
+	Дата_приема	Дата приёма на работу	DATE		да	нет	
+Назначения_на_проекты	ID_назначения	Уникальный идентификатор назначения	SERIAL	автоинкремент	да	да	PK
+	ID_сотрудника	Назначенный сотрудник	INT		да	нет	FK->Сотрудники
+	ID_проекта	Проект назначения	INT		да	нет	FK->Проекты
+	Роль_в_проекте	Роль сотрудника в проекте	project_role_enum		да	нет	
+	Дата_начала_участия	Начало участия	DATE		да	нет	
+	Дата_окончания_участия	Окончание участия	DATE	NULL	нет	нет	>= Дата_начала
+Задачи	ID_задачи	Уникальный идентификатор задачи	SERIAL	автоинкремент	да	да	PK
+	Название_задачи	Наименование задачи	VARCHAR(200)		да	нет	NOT NULL
+	Описание	Детальное описание задачи	TEXT	NULL	нет	нет	
+	Статус_выполнения	Текущий статус задачи	task_status_enum	'Не начата'	да	нет	
+	Приоритет	Важность задачи	priority_enum	'Средний'	да	нет	
+	Срок_исполнения	Дедлайн задачи	DATE		да	нет	
+	ID_проекта	Проект задачи	INT		да	нет	FK->Проекты
+	ID_ответственного	Ответственный сотрудник	INT	NULL	нет	нет	FK->Сотрудники
+История_изменений	ID_изменения	Уникальный идентификатор записи	SERIAL	автоинкремент	да	да	PK
+	ID_задачи	Изменённая задача	INT		да	нет	FK->Задачи
+	Предыдущий_статус	Статус до изменения	task_status_enum	NULL	нет	нет	
+	Новый_статус	Статус после изменения	task_status_enum		да	нет	
+	Дата_изменения	Время и дата изменения	TIMESTAMP	CURRENT_TIMESTAMP	да	нет	
+	ID_сотрудника	Автор изменения	INT		да	нет	FK->Сотрудники
+	Комментарий	Причина изменения	TEXT	NULL	нет	нет	
+ПК 4 — Физическое проектирование
+-- Database: project_management_db
+-- Система управления проектами
+
+-- ========================================
+-- ДОМЕНЫ
+-- ========================================
+
+-- Денежный тип
+CREATE DOMAIN price_type AS DECIMAL(15,2)
+    CHECK (VALUE >= 0);
+
+-- Тип имени
+CREATE DOMAIN name_type AS VARCHAR(100)
+    NOT NULL;
+
+-- Тип email
+CREATE DOMAIN email_type AS VARCHAR(100)
+    CHECK (VALUE ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$');
+
+-- Тип телефона (российский формат +7XXXXXXXXXX)
+CREATE DOMAIN phone_type AS VARCHAR(20)
+    CHECK (VALUE ~ '^(\+7|8)[0-9]{10}$')
+
+-- ========================================
+-- ПЕРЕЧИСЛЕНИЯ (ENUM)
+-- ========================================
+
+-- Статус проекта
+CREATE TYPE project_status_enum AS ENUM ('Акxтивный', 'Завершенный', 'Приостановленный');
+
+-- Статус задачи
+CREATE TYPE task_status_enum AS ENUM ('Не начата', 'В работе', 'На проверке', 'Завершена', 'Отменена');
+
+-- Приоритет
+CREATE TYPE priority_enum AS ENUM ('Низкий', 'Средний', 'Высокий', 'Критический');
+
+-- Роль в проекте
+CREATE TYPE project_role_enum AS ENUM ('Менеджер', 'Разработчик', 'Аналитик', 'Тестировщик', 'Дизайнер');
+
+-- ========================================
+-- ТАБЛИЦЫ
+-- ========================================
+
+-- ---- КЛИЕНТЫ ----
+CREATE TABLE clients (
+    id_client SERIAL PRIMARY KEY,
+    company_name name_type,
+    contact_person name_type,
+    email email_type UNIQUE,
+    phone phone_type NOT NULL
+);
+
+-- ---- СОТРУДНИКИ ----
+CREATE TABLE employees (
+    id_employee SERIAL PRIMARY KEY,
+    full_name name_type,
+    position VARCHAR(100) NOT NULL,
+    email email_type UNIQUE,
+    phone phone_type,
+    hire_date DATE NOT NULL
+);
+
+-- ---- ПРОЕКТЫ ----
+CREATE TABLE projects (
+    id_project SERIAL PRIMARY KEY,
+    project_name VARCHAR(200) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    budget price_type NOT NULL,
+    status project_status_enum DEFAULT 'Активный' NOT NULL,
+    id_client INT NOT NULL REFERENCES clients(id_client) ON DELETE CASCADE,
+    CHECK (end_date IS NULL OR end_date >= start_date)
+);
+
+-- ---- НАЗНАЧЕНИЯ НА ПРОЕКТЫ ----
+CREATE TABLE project_assignments (
+    id_assignment SERIAL PRIMARY KEY,
+    id_employee INT NOT NULL REFERENCES employees(id_employee) ON DELETE CASCADE,
+    id_project INT NOT NULL REFERENCES projects(id_project) ON DELETE CASCADE,
+    project_role project_role_enum NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE,
+    UNIQUE (id_employee, id_project),
+    CHECK (end_date IS NULL OR end_date >= start_date)
+);
+
+-- ---- ЗАДАЧИ ----
+CREATE TABLE tasks (
+    id_task SERIAL PRIMARY KEY,
+    task_name VARCHAR(200) NOT NULL,
+    description TEXT,
+    status task_status_enum DEFAULT 'Не начата' NOT NULL,
+    priority priority_enum DEFAULT 'Средний' NOT NULL,
+    deadline DATE NOT NULL,
+    id_project INT NOT NULL REFERENCES projects(id_project) ON DELETE CASCADE,
+    id_responsible INT REFERENCES employees(id_employee) ON DELETE SET NULL
+);
+
+-- ---- ИСТОРИЯ ИЗМЕНЕНИЙ ----
+-- ON DELETE RESTRICT: нельзя удалить сотрудника, пока есть записи 
+-- о его изменениях (сохраняем историю для аудита)
+CREATE TABLE task_history (
+    id_history SERIAL PRIMARY KEY,
+    id_task INT NOT NULL REFERENCES tasks(id_task) ON DELETE CASCADE,
+    previous_status task_status_enum,
+    new_status task_status_enum NOT NULL,
+    change_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    id_employee INT NOT NULL REFERENCES employees(id_employee) ON DELETE RESTRICT,
+    comment TEXT
+);
+Написание триггеров и функций
+-- ========================================
+-- ПОЛЬЗОВАТЕЛЬСКИЕ ФУНКЦИИ
+-- ========================================
+
+-- 1. Функция получения статистики по проекту
+CREATE OR REPLACE FUNCTION get_project_statistics(p_project_id INT)
+RETURNS TABLE (
+    project_name VARCHAR(200),
+    client_name VARCHAR(100),
+    total_tasks BIGINT,
+    completed_tasks BIGINT,
+    in_progress_tasks BIGINT,
+    team_size BIGINT,
+    progress_percent DECIMAL(5,2)
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        p.project_name,
+        c.company_name,
+        COUNT(t.id_task),
+        COUNT(t.id_task) FILTER (WHERE t.status = 'Завершена'),
+        COUNT(t.id_task) FILTER (WHERE t.status = 'В работе'),
+        (SELECT COUNT(DISTINCT pa.id_employee) 
+         FROM project_assignments pa 
+         WHERE pa.id_project = p_project_id),
+        CASE 
+            WHEN COUNT(t.id_task) = 0 THEN 0.00
+            ELSE ROUND((COUNT(t.id_task) FILTER (WHERE t.status = 'Завершена')::DECIMAL 
+                 / COUNT(t.id_task)) * 100, 2)
+        END
+    FROM projects p
+    JOIN clients c ON p.id_client = c.id_client
+    LEFT JOIN tasks t ON p.id_project = t.id_project
+    WHERE p.id_project = p_project_id
+    GROUP BY p.project_name, c.company_name;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. Функция получения просроченных задач
+CREATE OR REPLACE FUNCTION get_overdue_tasks(p_project_id INT DEFAULT NULL)
+RETURNS TABLE (
+    task_id INT,
+    task_name VARCHAR(200),
+    project_name VARCHAR(200),
+    deadline DATE,
+    days_overdue INT,
+    responsible_name VARCHAR(100)
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        t.id_task,
+        t.task_name,
+        p.project_name,
+        t.deadline,
+        (CURRENT_DATE - t.deadline)::INT,
+        e.full_name
+    FROM tasks t
+    JOIN projects p ON t.id_project = p.id_project
+    LEFT JOIN employees e ON t.id_responsible = e.id_employee
+    WHERE t.deadline < CURRENT_DATE
+      AND t.status NOT IN ('Завершена', 'Отменена')
+      AND (p_project_id IS NULL OR t.id_project = p_project_id)
+    ORDER BY t.deadline;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ========================================
+-- ТРИГГЕРНЫЕ ФУНКЦИИ
+-- ========================================
+
+-- 1. Проверка дат (закольцованность): дата окончания >= дата начала
+CREATE OR REPLACE FUNCTION check_dates_validity()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Для проектов
+    IF TG_TABLE_NAME = 'projects' THEN
+        IF NEW.end_date IS NOT NULL AND NEW.end_date < NEW.start_date THEN
+            RAISE EXCEPTION 'Дата окончания проекта (%) не может быть раньше даты начала (%)', 
+                NEW.end_date, NEW.start_date;
+        END IF;
+    END IF;
+    
+    -- Для назначений на проекты
+    IF TG_TABLE_NAME = 'project_assignments' THEN
+        IF NEW.end_date IS NOT NULL AND NEW.end_date < NEW.start_date THEN
+            RAISE EXCEPTION 'Дата окончания участия (%) не может быть раньше даты начала (%)', 
+                NEW.end_date, NEW.start_date;
+        END IF;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 2. Проверка дедлайна задачи относительно дат проекта
+CREATE OR REPLACE FUNCTION check_task_deadline()
+RETURNS TRIGGER AS $$
+DECLARE
+    project_start DATE;
+    project_end DATE;
+BEGIN
+    SELECT start_date, end_date INTO project_start, project_end
+    FROM projects
+    WHERE id_project = NEW.id_project;
+    
+    -- Дедлайн не может быть раньше начала проекта
+    IF NEW.deadline < project_start THEN
+        RAISE EXCEPTION 'Срок исполнения задачи (%) не может быть раньше даты начала проекта (%)', 
+            NEW.deadline, project_start;
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ========================================
+-- СОЗДАНИЕ ТРИГГЕРОВ
+-- ========================================
+
+-- Триггер проверки дат для проектов
+CREATE TRIGGER trg_check_project_dates
+    BEFORE INSERT OR UPDATE ON projects
+    FOR EACH ROW
+    EXECUTE FUNCTION check_dates_validity();
+
+-- Триггер проверки дат для назначений
+CREATE TRIGGER trg_check_assignment_dates
+    BEFORE INSERT OR UPDATE ON project_assignments
+    FOR EACH ROW
+    EXECUTE FUNCTION check_dates_validity();
+
+-- Триггер проверки дедлайна задачи
+CREATE TRIGGER trg_check_task_deadline
+    BEFORE INSERT OR UPDATE ON tasks
+    FOR EACH ROW
+    EXECUTE FUNCTION check_task_deadline();
+
+-- ========================================
+-- ПРИМЕРЫ ИСПОЛЬЗОВАНИЯ
+-- ========================================
+
+/*
+-- Получить статистику проекта:
+SELECT * FROM get_project_statistics(1);
+
+-- Получить все просроченные задачи:
+SELECT * FROM get_overdue_tasks();
+
+-- Получить просроченные задачи конкретного проекта:
+SELECT * FROM get_overdue_tasks(1);
+*/
+
+
+ДОКУМЕНТАЦИЯ ПО НАСТРОЙКЕ БЕЗОПАСНОСТИ БД
+Система управления проектами
+________________________________________
+1. ОБЗОР СИСТЕМЫ БЕЗОПАСНОСТИ
+Система безопасности базы данных проекта построена на основе ролевой модели доступа (RBAC - Role-Based Access Control) и включает дополнительный уровень защиты через политики Row Level Security (RLS).
+Основные принципы:
+•	Минимальные привилегии: каждая роль имеет только те права, которые необходимы для выполнения её функций
+•	Разделение обязанностей: четкое разграничение прав между ролями
+•	Защита на уровне строк: клиенты видят только свои данные
+•	Аудит действий: логирование критичных операций
+________________________________________
+2. ОПИСАНИЕ РОЛЕЙ
+2.1. Администратор (admin_user)
+Назначение: Полное администрирование системы
+Функции:
+•	Управление всеми данными БД
+•	Создание и удаление пользователей
+•	Настройка прав доступа
+•	Резервное копирование и восстановление
+•	Мониторинг производительности
+Права доступа: FULL ACCESS (ALL PRIVILEGES)
+________________________________________
+2.2. Менеджер проектов (project_manager)
+Назначение: Управление проектами и ресурсами
+Функции:
+•	Регистрация новых клиентов
+•	Создание и редактирование проектов
+•	Назначение сотрудников на проекты
+•	Мониторинг выполнения проектов
+•	Просмотр статистики и отчетов
+Права доступа:
+•	Клиенты: SELECT, INSERT, UPDATE
+•	Проекты: SELECT, INSERT, UPDATE
+•	Назначения: SELECT, INSERT, UPDATE, DELETE
+•	Сотрудники: SELECT (только чтение)
+•	Задачи: SELECT (только чтение для мониторинга)
+•	История: SELECT (только чтение)
+•	Функции: get_project_statistics, get_overdue_tasks
+________________________________________
+2.3. Сотрудник (employee_user)
+Назначение: Работа с задачами
+Функции:
+•	Создание новых задач
+•	Изменение статуса задач
+•	Добавление комментариев к задачам
+•	Просмотр задач своих проектов
+•	Фиксация изменений в истории
+Права доступа:
+•	Задачи: SELECT, INSERT, UPDATE (только своих проектов)
+•	История: SELECT, INSERT
+•	Проекты: SELECT (только чтение)
+•	Сотрудники: SELECT (только чтение)
+•	Функции: get_project_statistics, get_overdue_tasks
+Ограничения RLS: Видит только задачи проектов, где он назначен
+________________________________________
+2.4. Клиент (client_user)
+Назначение: Просмотр информации о проектах
+Функции:
+•	Просмотр статуса своих проектов
+•	Просмотр задач своих проектов
+•	Просмотр истории изменений
+•	Получение статистики по проектам
+Права доступа:
+•	Проекты: SELECT (только свои)
+•	Задачи: SELECT (только своих проектов)
+•	История: SELECT (только своих проектов)
+•	Клиенты: SELECT (только свою запись)
+•	Функции: get_project_statistics, get_overdue_tasks
+Ограничения RLS: Видит только свои проекты и связанные с ними данные
+________________________________________
+3. МАТРИЦА ПРАВ ДОСТУПА
+Таблица / Объект	Администратор	Менеджер	Сотрудник	Клиент
+clients	ALL	SELECT, INSERT, UPDATE	-	SELECT (свои)
+projects	ALL	SELECT, INSERT, UPDATE	SELECT (назначенные)	SELECT (свои)
+employees	ALL	SELECT	SELECT	-
+project_assignments	ALL	SELECT, INSERT, UPDATE, DELETE	-	-
+tasks	ALL	SELECT	SELECT, INSERT, UPDATE (назначенные)	SELECT (свои проекты)
+task_history	ALL	SELECT	SELECT, INSERT	SELECT (свои проекты)
+security_audit_log	SELECT	SELECT	-	-
+get_project_statistics()	EXECUTE	EXECUTE	EXECUTE	EXECUTE
+get_overdue_tasks()	EXECUTE	EXECUTE	EXECUTE	EXECUTE
+Условные обозначения:
+•	ALL - полный доступ (SELECT, INSERT, UPDATE, DELETE)
+•	
+o	(прочерк) - доступ запрещен
+•	(свои) - доступ только к своим данным через RLS
+•	(назначенные) - доступ к данным проектов, где пользователь назначен
+________________________________________
+4. ПОЛИТИКИ ROW LEVEL SECURITY (RLS)
+4.1. Таблица projects
+Роль	Политика	Условие
+admin_user	admin_projects_policy	Доступ ко всем проектам
+project_manager	manager_projects_policy	Доступ ко всем проектам
+employee_user	employee_projects_policy	Только проекты, где назначен сотрудник
+client_user	client_projects_policy	Только проекты данного клиента
+4.2. Таблица tasks
+Роль	Политика	Условие
+admin_user	admin_tasks_policy	Доступ ко всем задачам
+project_manager	manager_tasks_policy	Доступ ко всем задачам (чтение)
+employee_user	employee_tasks_policy	Только задачи проектов, где назначен
+client_user	client_tasks_policy	Только задачи своих проектов
+4.3. Таблица clients
+Роль	Политика	Условие
+admin_user	admin_clients_policy	Доступ ко всем клиентам
+project_manager	manager_clients_policy	Доступ ко всем клиентам
+client_user	client_own_data_policy	Только своя запись
+________________________________________
+5. СИСТЕМА АУДИТА
+5.1. Таблица security_audit_log
+Автоматически логирует следующие действия:
+Структура таблицы:
+•	id_log - уникальный идентификатор
+•	username - имя пользователя
+•	action_type - тип действия (INSERT, UPDATE, DELETE)
+•	table_name - имя таблицы
+•	record_id - ID измененной записи
+•	action_timestamp - время действия
+•	details - дополнительные детали
+Отслеживаемые операции:
+•	Создание задач
+•	Изменение задач
+•	Удаление задач
+Доступ к логам:
+•	Администратор: полный доступ
+•	Менеджер: доступ на чтение
+•	Остальные: доступ запрещен
+________________________________________
+6. ПРИМЕРЫ ПОЛЬЗОВАТЕЛЕЙ
+Для тестирования системы созданы следующие пользователи:
+Пользователь	Роль	Пароль	Описание
+admin_ivan	admin_user	secure_admin_pass	Администратор Иван Иванов
+manager_maria	project_manager	secure_manager_pass	Менеджер Мария Петрова
+employee_alexey	employee_user	secure_emp_pass	Разработчик Алексей Сидоров
+employee_olga	employee_user	secure_emp_pass	Аналитик Ольга Смирнова
+client_company1	client_user	secure_client_pass	Клиент - Компания 1
+⚠️ ВНИМАНИЕ: В производственной среде используйте сложные пароли!
+________________________________________
+7. ИНСТРУКЦИИ ПО ПРИМЕНЕНИЮ
+7.1. Порядок развертывания
+1.	Создать базу данных и основные объекты (таблицы, функции)
+2.	Выполнить скрипт security_setup.sql
+3.	Создать конкретных пользователей для вашей организации
+4.	Протестировать доступ для каждой роли
+7.2. Создание нового пользователя
+-- Пример: создание нового менеджера проектов
+CREATE USER manager_petr PASSWORD 'strong_password_here' IN ROLE project_manager;
+COMMENT ON ROLE manager_petr IS 'Менеджер Петр Иванов';
+7.3. Изменение пароля
+ALTER USER manager_maria WITH PASSWORD 'new_secure_password';
+7.4. Отзыв и предоставление дополнительных прав
+-- Отозвать право
+REVOKE INSERT ON tasks FROM employee_user;
+
+-- Предоставить право
+GRANT DELETE ON tasks TO project_manager;
+7.5. Удаление пользователя
+-- Сначала отключить активные сессии
+SELECT pg_terminate_backend(pid) 
+FROM pg_stat_activity 
+WHERE usename = 'employee_alexey';
+
+-- Затем удалить
+DROP USER employee_alexey;
+________________________________________
+8. ПРОВЕРКА РАБОТЫ СИСТЕМЫ
+8.1. Проверка списка ролей
+SELECT rolname, rolsuper, rolcreatedb, rolcanlogin 
+FROM pg_roles 
+WHERE rolname IN ('admin_user', 'project_manager', 'employee_user', 'client_user');
+8.2. Проверка прав на таблицы
+SELECT grantee, table_name, privilege_type
+FROM information_schema.table_privileges
+WHERE grantee IN ('admin_user', 'project_manager', 'employee_user', 'client_user')
+ORDER BY grantee, table_name, privilege_type;
+8.3. Проверка политик RLS
+SELECT schemaname, tablename, policyname, roles, cmd
+FROM pg_policies
+WHERE schemaname = 'public'
+ORDER BY tablename, policyname;
+8.4. Тестирование доступа
+-- Подключиться под пользователем-менеджером
+-- psql -U manager_maria -d project_management_db
+
+-- Проверить текущего пользователя
+SELECT current_user;
+
+-- Попробовать выполнить операции в рамках прав
+SELECT * FROM clients;
+INSERT INTO projects (...) VALUES (...);
+
+-- Попытаться выполнить запрещенную операцию (должна быть ошибка)
+DELETE FROM clients WHERE id_client = 1;
+________________________________________
+9. БЕЗОПАСНОСТЬ И РЕКОМЕНДАЦИИ
+9.1. Рекомендации по паролям
+•	Минимум 12 символов
+•	Комбинация букв (верхний и нижний регистр), цифр и специальных символов
+•	Не использовать словарные слова
+•	Регулярно менять пароли (раз в 3-6 месяцев)
+9.2. Мониторинг безопасности
+-- Просмотр активных подключений
+SELECT usename, client_addr, state, query 
+FROM pg_stat_activity 
+WHERE datname = 'project_management_db';
+
+-- Просмотр последних действий из лога аудита
+SELECT * FROM security_audit_log 
+ORDER BY action_timestamp DESC 
+LIMIT 20;
+
+-- Проверка неудачных попыток входа (требует настройки log_connections)
+-- Смотреть в логах PostgreSQL
+9.3. Резервное копирование прав
+-- Экспорт ролей и прав
+pg_dumpall --roles-only > roles_backup.sql
+________________________________________
+10. РАСШИРЕНИЕ СИСТЕМЫ
+10.1. Добавление новой роли
+-- Создать новую роль
+CREATE ROLE analyst_user WITH LOGIN;
+
+-- Назначить необходимые права
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO analyst_user;
+GRANT EXECUTE ON FUNCTION get_project_statistics(INT) TO analyst_user;
+
+-- Добавить политики RLS
+CREATE POLICY analyst_projects_policy ON projects
+    FOR SELECT TO analyst_user
+    USING (true);
+10.2. Создание специальных представлений
+-- Представление для клиентов (только их проекты и задачи)
+CREATE VIEW client_dashboard AS
+SELECT 
+    p.project_name,
+    p.start_date,
+    p.end_date,
+    p.status as project_status,
+    COUNT(t.id_task) as total_tasks,
+    COUNT(t.id_task) FILTER (WHERE t.status = 'Завершена') as completed_tasks
+FROM projects p
+LEFT JOIN tasks t ON p.id_project = t.id_project
+WHERE p.id_client IN (
+    SELECT id_client FROM clients WHERE email = current_user
+)
+GROUP BY p.id_project, p.project_name, p.start_date, p.end_date, p.status;
+
+-- Предоставить доступ клиентам
+GRANT SELECT ON client_dashboard TO client_user;
+________________________________________
+11. УСТРАНЕНИЕ ПРОБЛЕМ
+11.1. Пользователь не может войти
+Проблема: FATAL: role "username" does not exist
+Решение:
+-- Проверить существование пользователя
+SELECT rolname FROM pg_roles WHERE rolname = 'username';
+
+-- Создать пользователя, если не существует
+CREATE USER username PASSWORD 'password' IN ROLE appropriate_role;
+11.2. Ошибка доступа к таблице
+Проблема: ERROR: permission denied for table tablename
+Решение:
+-- Проверить права пользователя
+SELECT grantee, privilege_type 
+FROM information_schema.table_privileges
+WHERE table_name = 'tablename' AND grantee = 'username';
+
+-- Предоставить необходимые права
+GRANT SELECT ON tablename TO username;
+11.3. RLS блокирует доступ
+Проблема: Запрос возвращает пустой результат, хотя данные есть
+Решение:
+-- Проверить политики RLS
+SELECT * FROM pg_policies WHERE tablename = 'your_table';
+
+-- Временно отключить RLS для проверки (только для тестирования!)
+ALTER TABLE your_table DISABLE ROW LEVEL SECURITY;
+
+-- Не забыть включить обратно
+ALTER TABLE your_table ENABLE ROW LEVEL SECURITY;
+________________________________________
+12. ЗАКЛЮЧЕНИЕ
+Данная система безопасности обеспечивает:
+Многоуровневую защиту данных
+•	Ролевой доступ на уровне таблиц
+•	RLS для защиты на уровне строк
+•	Аудит критичных операций
+Соответствие бизнес-процессам
+•	Каждая роль имеет права согласно своим функциям
+•	Разделение обязанностей между пользователями
+Гибкость и масштабируемость
+•	Легко добавлять новые роли
+•	Простое управление правами
+•	Возможность детальной настройки
+Защиту конфиденциальности
+•	Клиенты видят только свои данные
+•	Сотрудники работают только со своими проектами
+________________________________________
+Система: PostgreSQL 12+
+База данных: project_management_db
+

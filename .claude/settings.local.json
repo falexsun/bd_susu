@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /b \"c:\\code\\susu\\bd_olenchikova\\project_management_app\\templates\")",
+      "Bash(dir /b \"c:\\code\\susu\\bd_olenchikova\\project_management_app\")",
+      "Bash(python:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
